@@ -29,3 +29,7 @@ npm run build        # Production Vercel build
 npm test             # Unit tests (HMAC bridge, secret redaction, code normalization)
 npm run test:privacy # Verifies zero secrets or source maps leak into browser assets
 ```
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-or-later`).
