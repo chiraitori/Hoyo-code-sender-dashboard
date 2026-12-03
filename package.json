@@ -26,6 +26,9 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.8"
   },
+  "overrides": {
+    "tar": "^8.1.0"
+  },
   "engines": {
     "node": ">=22.0.0"
   }
