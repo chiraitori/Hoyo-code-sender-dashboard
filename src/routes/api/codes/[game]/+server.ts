@@ -1,18 +1,16 @@
 import type { RequestHandler } from './$types';
 import { createRedactedJsonResponse, fetchCodesForGame } from '#lib/server/botBridge.ts';
-import type { GameId } from '#lib/types.ts';
-
-const VALID_GAMES = new Set<GameId>(['genshin', 'hsr', 'zzz']);
+import { defaultGameRegistry } from '#lib/types.ts';
 
 export const GET: RequestHandler = async ({ params }) => {
-	const game = params.game as GameId;
-	if (!VALID_GAMES.has(game)) {
+	if (!defaultGameRegistry.isGameId(params.game)) {
 		return createRedactedJsonResponse(
-			{ error: 'Invalid game. Supported games: genshin, hsr, zzz' },
+			{ error: 'Invalid game. Supported games: genshin, hsr, zzz, planet' },
 			{ status: 400 }
 		);
 	}
 
+	const game = params.game;
 	try {
 		const codes = await fetchCodesForGame(game);
 		return createRedactedJsonResponse(
@@ -26,9 +24,7 @@ export const GET: RequestHandler = async ({ params }) => {
 			},
 			{
 				status: 200,
-				headers: {
-					'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
-				}
+				headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' }
 			}
 		);
 	} catch {

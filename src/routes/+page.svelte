@@ -1,7 +1,10 @@
 <script lang="ts">
 	import CountUp from '#lib/components/CountUp.svelte';
+	import CodeActionButtons from '#lib/components/CodeActionButtons.svelte';
 	import {
 		GAME_META,
+		GAME_ORDER,
+		TelemetryFormatter,
 		formatRewardsText,
 		formatVersionTag,
 		type GameId,
@@ -11,11 +14,12 @@
 
 	let { data }: { data: PageData } = $props();
 	let copiedCode = $state<string | null>(null);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const featuredDrops = $derived.by(() => {
 		const pool = data.activeCodes;
 		const picked: typeof pool = [];
-		for (const game of ['zzz', 'genshin', 'hsr'] as GameId[]) {
+		for (const game of GAME_ORDER) {
 			const match =
 				pool.find((c) => c.game === game && c.isLivestream) ??
 				pool.find((c) => c.game === game);
@@ -35,7 +39,7 @@
 		for (const ls of data.livestreams) {
 			streamMap.set(ls.game, ls);
 		}
-		return (['zzz', 'genshin', 'hsr'] as GameId[]).map((game) => {
+		return GAME_ORDER.map((game) => {
 			const gameCodes = data.allCodes.filter((c) => c.game === game);
 			const active = gameCodes.filter((c) => !c.isExpired);
 			const livestreamCount = active.filter((c) => c.isLivestream).length;
@@ -59,36 +63,11 @@
 		} catch {
 			// clipboard fallback ignored in restricted contexts
 		}
+		clearTimeout(copyTimer);
 		copiedCode = code;
-		setTimeout(() => {
+		copyTimer = setTimeout(() => {
 			if (copiedCode === code) copiedCode = null;
 		}, 1500);
-	}
-
-	function formatStreamBadge(ls: LivestreamStatus | null): string {
-		if (!ls || ls.disabled) return 'Tracker idle';
-		if (ls.found && ls.distributed) return ls.version ? `v${ls.version} distributed` : 'Codes distributed';
-		if (ls.found) return ls.version ? `v${ls.version} ready` : 'Codes found';
-		if (ls.streamTime > 0) {
-			const diffSec = ls.streamTime - Math.floor(Date.now() / 1000);
-			if (diffSec > 0) {
-				const d = Math.floor(diffSec / 86400);
-				const h = Math.floor((diffSec % 86400) / 3600);
-				return `v${ls.version || '?'} in ${d > 0 ? `${d}d ` : ''}${h}h`;
-			}
-			return ls.version ? `v${ls.version} tracked` : 'Recently tracked';
-		}
-		return ls.version ? `v${ls.version} queued` : 'Monitoring';
-	}
-
-	function formatUptime(sec: number): string {
-		if (!Number.isFinite(sec) || sec <= 0) return '—';
-		const d = Math.floor(sec / 86400);
-		const h = Math.floor((sec % 86400) / 3600);
-		const m = Math.floor((sec % 3600) / 60);
-		if (d > 0) return `${d}d ${h}h`;
-		if (h > 0) return `${h}h ${m}m`;
-		return `${m}m`;
 	}
 </script>
 
@@ -123,7 +102,7 @@
 				</h1>
 
 				<p class="text-sm text-[#a9a9b8] leading-relaxed max-w-md">
-					Automatically posts active Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero codes to your chosen channels and forum threads.
+					Automatically posts active Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet codes to your chosen channels and forum threads.
 				</p>
 			</div>
 
@@ -147,7 +126,7 @@
 					{/if}
 				</div>
 
-				<div class="grid grid-cols-3 gap-2.5 pt-4 border-t-2 border-[#2a2a34]">
+				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t-2 border-[#2a2a34]">
 					{#each gameCards as card (card.game)}
 						<a
 							href={`/codes?game=${card.game}`}
@@ -201,23 +180,12 @@
 								<div class="text-xs text-[#a9a9b8] truncate">{formatRewardsText(item.rewards)}</div>
 							</div>
 
-							<div class="flex items-center gap-2 shrink-0">
-								<button
-									type="button"
-									onclick={() => copyCode(item.code)}
-									class="zzz-pill px-3.5 py-2 text-xs {copiedCode === item.code ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
-								>
-									<span>{copiedCode === item.code ? 'Copied' : 'Copy'}</span>
-								</button>
-								<a
-									href={item.redeemUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="zzz-pill zzz-btn-volt px-3 py-2 text-xs hidden sm:inline-flex"
-								>
-									<span>Redeem</span>
-								</a>
-							</div>
+							<CodeActionButtons
+								{item}
+								copied={copiedCode === item.code}
+								onCopy={copyCode}
+								compactRedeemOnMobile={true}
+							/>
 						</div>
 					{/each}
 				{:else}
@@ -237,57 +205,37 @@
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-1 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Servers</div>
 			<div class="font-mono-hdd text-2xl font-black text-white mt-1">
-				{#if data.stats}
-					<CountUp value={data.stats.guildCount} />
-				{:else}
-					—
-				{/if}
+				{#if data.stats}<CountUp value={data.stats.guildCount} />{:else}—{/if}
 			</div>
 		</div>
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-2 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Members</div>
 			<div class="font-mono-hdd text-2xl font-black text-[#d8ff00] mt-1">
-				{#if data.stats}
-					<CountUp value={data.stats.userCount} />
-				{:else}
-					—
-				{/if}
+				{#if data.stats}<CountUp value={data.stats.userCount} />{:else}—{/if}
 			</div>
 		</div>
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-3 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Channels</div>
 			<div class="font-mono-hdd text-2xl font-black text-white mt-1">
-				{#if data.stats}
-					<CountUp value={data.stats.channelCount} />
-				{:else}
-					—
-				{/if}
+				{#if data.stats}<CountUp value={data.stats.channelCount} />{:else}—{/if}
 			</div>
 		</div>
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-4 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Shards</div>
 			<div class="font-mono-hdd text-2xl font-black text-white mt-1">
-				{#if data.stats}
-					<CountUp value={data.stats.shardCount} duration={400} />
-				{:else}
-					—
-				{/if}
+				{#if data.stats}<CountUp value={data.stats.shardCount} duration={400} />{:else}—{/if}
 			</div>
 		</div>
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-5 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Gateway ping</div>
 			<div class="font-mono-hdd text-2xl font-black text-white mt-1">
-				{#if data.stats && data.stats.ping >= 0}
-					<CountUp value={data.stats.ping} duration={450} suffix=" ms" />
-				{:else}
-					—
-				{/if}
+				{#if data.stats && data.stats.ping >= 0}<CountUp value={data.stats.ping} duration={450} suffix=" ms" />{:else}—{/if}
 			</div>
 		</div>
 		<div class="zzz-card zzz-lift zzz-enter zzz-stagger-6 p-4">
 			<div class="text-xs font-semibold text-[#9a9aab]">Uptime</div>
 			<div class="font-mono-hdd text-2xl font-black text-[#d8ff00] mt-1">
-				{data.stats ? formatUptime(data.stats.uptime) : '—'}
+				{data.stats ? TelemetryFormatter.formatUptime(data.stats.uptime) : '—'}
 			</div>
 		</div>
 	</section>
@@ -301,7 +249,7 @@
 			</a>
 		</div>
 
-		<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 			{#each gameCards as card (card.game)}
 				<div class="zzz-card zzz-lift p-5 flex flex-col justify-between gap-4">
 					<div class="space-y-3">
@@ -316,7 +264,7 @@
 						</div>
 
 						<div class="flex flex-wrap items-center gap-2 text-xs text-[#9a9aab]">
-							<span>{formatStreamBadge(card.livestream)}</span>
+							<span>{TelemetryFormatter.formatStreamBadge(card.livestream)}</span>
 							{#if card.livestreamCount > 0}
 								<span>· {card.livestreamCount} livestream</span>
 							{/if}
@@ -332,6 +280,7 @@
 									<button
 										type="button"
 										onclick={() => copyCode(card.latest!.code)}
+										aria-label={`${copiedCode === card.latest.code ? 'Copied' : 'Copy'} ${card.latest.code}`}
 										class="text-xs font-bold text-[#d8ff00] hover:underline shrink-0"
 									>
 										{copiedCode === card.latest.code ? 'Copied' : 'Copy'}
@@ -348,7 +297,7 @@
 							rel="noopener noreferrer"
 							class="text-xs font-bold text-[#c7c7d4] hover:text-white"
 						>
-							Redeem portal
+							{card.meta.inGameRedeem ? 'Official site' : 'Redeem portal'}
 						</a>
 						<a
 							href={`/codes?game=${card.game}`}
@@ -374,7 +323,7 @@
 		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
 			<h3 class="text-base font-black text-white">Per-game roles and filters</h3>
 			<p class="text-xs text-[#a9a9b8] leading-relaxed">
-				Assign separate notification roles for ZZZ, Genshin Impact, and Star Rail, and toggle games per server.
+				Assign separate notification roles for ZZZ, Genshin Impact, Star Rail, and Petit Planet, and toggle games per server.
 			</p>
 		</a>
 

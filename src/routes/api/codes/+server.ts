@@ -1,13 +1,11 @@
 import type { RequestHandler } from './$types';
 import { createRedactedJsonResponse, fetchCodesForGame } from '#lib/server/botBridge.ts';
-import type { GameId } from '#lib/types.ts';
-
-const GAMES: GameId[] = ['genshin', 'hsr', 'zzz'];
+import { GAME_ORDER } from '#lib/types.ts';
 
 export const GET: RequestHandler = async () => {
 	try {
 		const results = await Promise.all(
-			GAMES.map(async (game) => {
+			GAME_ORDER.map(async (game) => {
 				try {
 					const codes = await fetchCodesForGame(game);
 					return {
@@ -39,20 +37,16 @@ export const GET: RequestHandler = async () => {
 			{ totalCodes: 0, totalActive: 0, totalExpired: 0 }
 		);
 
-		const codes = results.flatMap((r) => r.codes);
-
 		return createRedactedJsonResponse(
 			{
 				games: results,
 				summary,
-				codes,
+				codes: results.flatMap((r) => r.codes),
 				lastUpdated: new Date().toISOString()
 			},
 			{
 				status: 200,
-				headers: {
-					'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
-				}
+				headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' }
 			}
 		);
 	} catch {

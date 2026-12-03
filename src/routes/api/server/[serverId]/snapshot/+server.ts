@@ -1,38 +1,16 @@
 import type { RequestHandler } from './$types';
-import {
-	createRedactedJsonResponse,
-	fetchServerSnapshot,
-	saveServerSnapshot
-} from '#lib/server/botBridge.ts';
-import { authorizeGuildRequest } from '#lib/server/discordAuth.ts';
+import { fetchServerSnapshot, saveServerSnapshot } from '#lib/server/botBridge.ts';
+import { GuildApiController } from '#lib/server/routeHandler.ts';
 
-export const GET: RequestHandler = async ({ request, url, cookies, params }) => {
-	const auth = await authorizeGuildRequest(request, url, cookies, params.serverId);
-	if (auth.errorResponse) return auth.errorResponse;
+export const GET: RequestHandler = GuildApiController.withGuildAuth(({ serverId, actorId }) =>
+	fetchServerSnapshot(serverId, actorId)
+);
 
-	try {
-		const { status, data } = await fetchServerSnapshot(params.serverId, auth.actorId);
-		return createRedactedJsonResponse(data, { status });
-	} catch {
-		return createRedactedJsonResponse({ error: 'Bot API is unreachable' }, { status: 503 });
-	}
-};
-
-export const PUT: RequestHandler = async ({ request, url, cookies, params }) => {
-	const auth = await authorizeGuildRequest(request, url, cookies, params.serverId);
-	if (auth.errorResponse) return auth.errorResponse;
-
-	let body: { config?: unknown; settings?: unknown; language?: string };
-	try {
-		body = (await request.json()) as { config?: unknown; settings?: unknown; language?: string };
-	} catch {
-		return createRedactedJsonResponse({ error: 'Malformed JSON body' }, { status: 400 });
-	}
-
-	try {
-		const { status, data } = await saveServerSnapshot(params.serverId, body, auth.actorId);
-		return createRedactedJsonResponse(data, { status });
-	} catch {
-		return createRedactedJsonResponse({ error: 'Bot API is unreachable' }, { status: 503 });
-	}
-};
+export const PUT: RequestHandler = GuildApiController.withGuildAuth(async ({ request, serverId, actorId }) => {
+	const body = (await GuildApiController.parseJsonBody(request)) as {
+		config?: unknown;
+		settings?: unknown;
+		language?: string;
+	};
+	return saveServerSnapshot(serverId, body, actorId);
+});

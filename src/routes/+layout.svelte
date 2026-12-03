@@ -53,7 +53,7 @@
 						HoYo Code Sender
 					</div>
 					<div class="text-xs text-[#9a9aab] mt-0.5">
-						Genshin, Star Rail &amp; ZZZ codes for Discord
+						Genshin, Star Rail, ZZZ &amp; Petit Planet codes for Discord
 					</div>
 				</div>
 			</a>

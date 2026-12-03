@@ -2,7 +2,16 @@
 	import { untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
-	import { GAME_META, formatRewardsText, type GameCode, type GameId, type LivestreamStatus } from '#lib/types.ts';
+	import CodeActionButtons from '#lib/components/CodeActionButtons.svelte';
+	import {
+		GAME_META,
+		GAME_ORDER,
+		TelemetryFormatter,
+		formatRewardsText,
+		type GameCode,
+		type GameId,
+		type LivestreamStatus
+	} from '#lib/types.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -18,6 +27,7 @@
 	let searchQuery = $state('');
 	let copiedCode = $state<string | null>(null);
 	let copiedBatch = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 	$effect(() => {
 		liveCodes = data.codes;
@@ -31,11 +41,18 @@
 		return map;
 	});
 
-	const activeCounts = $derived({
-		all: liveCodes.filter((c) => !c.isExpired).length,
-		zzz: liveCodes.filter((c) => c.game === 'zzz' && !c.isExpired).length,
-		genshin: liveCodes.filter((c) => c.game === 'genshin' && !c.isExpired).length,
-		hsr: liveCodes.filter((c) => c.game === 'hsr' && !c.isExpired).length
+	const activeCounts = $derived.by(() => {
+		const counts: Record<GameId | 'all', number> = {
+			all: liveCodes.filter((c) => !c.isExpired).length,
+			zzz: 0,
+			genshin: 0,
+			hsr: 0,
+			planet: 0
+		};
+		for (const c of liveCodes) {
+			if (!c.isExpired) counts[c.game] += 1;
+		}
+		return counts;
 	});
 
 	const filteredCodes = $derived.by(() => {
@@ -91,8 +108,9 @@
 		} catch {
 			// ignore clipboard restrictions
 		}
+		clearTimeout(copyTimer);
 		copiedCode = code;
-		setTimeout(() => {
+		copyTimer = setTimeout(() => {
 			if (copiedCode === code) copiedCode = null;
 		}, 1500);
 	}
@@ -108,12 +126,6 @@
 		copiedBatch = true;
 		setTimeout(() => (copiedBatch = false), 1800);
 	}
-
-	function formatTimeLabel(iso: string): string {
-		const date = new Date(iso);
-		if (Number.isNaN(date.getTime())) return '';
-		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-	}
 </script>
 
 <div class="space-y-5">
@@ -123,7 +135,7 @@
 				Redemption codes
 			</h1>
 			<p class="text-xs text-[#9a9aab] mt-1">
-				{activeCounts.all} active codes across Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero · Updated {formatTimeLabel(fetchedAt) || 'recently'}.
+				{activeCounts.all} active codes across Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet · Updated {TelemetryFormatter.formatDateLabel(fetchedAt) || 'recently'}.
 			</p>
 		</div>
 
@@ -148,8 +160,8 @@
 	</div>
 
 	<!-- Game Portals & Livestream Tracker -->
-	<div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-		{#each (['zzz', 'genshin', 'hsr'] as GameId[]) as g}
+	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+		{#each GAME_ORDER as g (g)}
 			{@const ls = streamByGame.get(g)}
 			<div class="zzz-card zzz-lift p-4 flex items-center justify-between gap-3">
 				<div class="min-w-0">
@@ -170,7 +182,7 @@
 					rel="noopener noreferrer"
 					class="zzz-pill zzz-btn-dark px-3 py-1.5 text-xs shrink-0"
 				>
-					<span>Portal</span>
+					<span>{GAME_META[g].inGameRedeem ? 'Site' : 'Portal'}</span>
 				</a>
 			</div>
 		{/each}
@@ -181,6 +193,7 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<button
 				type="button"
+				aria-pressed={gameFilter === 'all'}
 				onclick={() => (gameFilter = 'all')}
 				class="zzz-pill px-3.5 py-1.5 text-xs {gameFilter === 'all' ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
 			>
@@ -190,9 +203,10 @@
 				</span>
 			</button>
 
-			{#each (['zzz', 'genshin', 'hsr'] as GameId[]) as g}
+			{#each GAME_ORDER as g (g)}
 				<button
 					type="button"
+					aria-pressed={gameFilter === g}
 					onclick={() => (gameFilter = g)}
 					class="zzz-pill px-3.5 py-1.5 text-xs {gameFilter === g ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
 				>
@@ -206,6 +220,7 @@
 
 			<button
 				type="button"
+				aria-pressed={livestreamOnly}
 				onclick={() => (livestreamOnly = !livestreamOnly)}
 				class="zzz-pill px-3.5 py-1.5 text-xs {livestreamOnly ? 'zzz-btn-orange' : 'zzz-btn-dark'}"
 			>
@@ -214,6 +229,7 @@
 
 			<button
 				type="button"
+				aria-pressed={showExpired}
 				onclick={() => (showExpired = !showExpired)}
 				class="zzz-pill px-3.5 py-1.5 text-xs {showExpired ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
 			>
@@ -235,6 +251,7 @@
 			<input
 				type="text"
 				bind:value={searchQuery}
+				aria-label="Search codes or rewards"
 				placeholder="Search codes or rewards..."
 				class="zzz-input flex-1 sm:w-60 px-3.5 py-2 text-xs font-semibold"
 			/>
@@ -262,8 +279,8 @@
 										Livestream
 									</span>
 								{/if}
-								{#if formatTimeLabel(item.timestamp)}
-									<span class="text-[#8f8fa0]">{formatTimeLabel(item.timestamp)}</span>
+								{#if TelemetryFormatter.formatDateLabel(item.timestamp)}
+									<span class="text-[#8f8fa0]">{TelemetryFormatter.formatDateLabel(item.timestamp)}</span>
 								{/if}
 							</div>
 							<div class="font-mono-hdd text-xl font-black tracking-wider text-white mt-2 break-all">
@@ -282,22 +299,8 @@
 
 					<p class="text-xs text-[#a9a9b8] leading-relaxed">{formatRewardsText(item.rewards)}</p>
 
-					<div class="flex items-center justify-end gap-2 pt-3 border-t-2 border-[#2a2a34]">
-						<button
-							type="button"
-							onclick={() => copyCode(item.code)}
-							class="zzz-pill px-4 py-1.5 text-xs {copiedCode === item.code ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
-						>
-							<span>{copiedCode === item.code ? 'Copied' : 'Copy'}</span>
-						</button>
-						<a
-							href={item.redeemUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="zzz-pill zzz-btn-volt px-4 py-1.5 text-xs"
-						>
-							<span>Redeem</span>
-						</a>
+					<div class="flex items-center justify-end pt-3 border-t-2 border-[#2a2a34]">
+						<CodeActionButtons {item} copied={copiedCode === item.code} onCopy={copyCode} />
 					</div>
 				</article>
 			{/each}

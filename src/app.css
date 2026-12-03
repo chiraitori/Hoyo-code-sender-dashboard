@@ -361,6 +361,7 @@
 .dot-genshin { background: #38bdf8; }
 .dot-hsr { background: #a78bfa; }
 .dot-zzz { background: #d8ff00; }
+.dot-planet { background: #34d399; }
 
 @media (prefers-reduced-motion: reduce) {
 	.zzz-halftone,

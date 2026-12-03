@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		GAME_META,
+		GAME_ORDER,
 		formatRewardsText,
 		type GameCode,
 		type GameId,
@@ -35,13 +36,14 @@
 
 	const LANG_COPY: Record<
 		SupportedLanguage,
-		{ title: string; liveTitle: string; rewards: string; redeem: string; emptyLive: string; empty: string }
+		{ title: string; liveTitle: string; rewards: string; redeem: string; redeemInGame: string; emptyLive: string; empty: string }
 	> = {
 		en: {
 			title: 'New Redemption Code',
 			liveTitle: 'Special Program Livestream Code',
 			rewards: 'Rewards',
 			redeem: 'Redeem on HoYoLAB',
+			redeemInGame: 'In-game: Settings → Account → Redemption Code',
 			emptyLive: 'No active livestream code right now',
 			empty: 'No active code right now'
 		},
@@ -50,6 +52,7 @@
 			liveTitle: '予告番組 交換コード',
 			rewards: '報酬',
 			redeem: 'HoYoLABで交換する',
+			redeemInGame: 'ゲーム内: 設定 → アカウント → 交換コード',
 			emptyLive: '現在配信中の限定コードはありません',
 			empty: '現在利用可能なコードはありません'
 		},
@@ -58,6 +61,7 @@
 			liveTitle: 'Mã Livestream Phiên Bản Mới',
 			rewards: 'Phần thưởng',
 			redeem: 'Đổi trên HoYoLAB',
+			redeemInGame: 'Đổi trong game: Cài đặt → Tài khoản → Mã đổi thưởng',
 			emptyLive: 'Hiện chưa có mã livestream đang hoạt động',
 			empty: 'Hiện chưa có mã đang hoạt động'
 		}
@@ -75,12 +79,7 @@
 	});
 
 	const selectedRole = $derived.by(() => {
-		const roleId =
-			previewGame === 'genshin'
-				? config.genshinRole
-				: previewGame === 'hsr'
-					? config.hsrRole
-					: config.zzzRole;
+		const roleId = config[meta.roleField];
 		if (!roleId) return null;
 		return guild.roles.find((r) => r.id === roleId) ?? null;
 	});
@@ -114,9 +113,8 @@
 		if (!settings.autoSendEnabled) return false;
 		if (previewMode === 'livestream' && !settings.livestreamAnnouncementsEnabled) return false;
 		if (!settings.favoriteGames.enabled) return true;
-		if (previewGame === 'genshin') return settings.favoriteGames.games.genshin;
-		if (previewGame === 'hsr') return settings.favoriteGames.games.hkrpg;
-		return settings.favoriteGames.games.nap;
+		const val = settings.favoriteGames.games[meta.dbKey];
+		return meta.optInWhenFiltered ? val === true : val !== false;
 	});
 
 	const hasDestination = $derived(
@@ -134,10 +132,11 @@
 <div class="space-y-3">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<span class="text-xs font-black text-white">Live Discord preview</span>
-		<div class="flex items-center gap-1.5">
-			{#each (['zzz', 'genshin', 'hsr'] as GameId[]) as g}
+		<div class="flex flex-wrap items-center gap-1.5">
+			{#each GAME_ORDER as g (g)}
 				<button
 					type="button"
+					aria-pressed={previewGame === g}
 					onclick={() => onSelectGame(g)}
 					class="zzz-pill px-2.5 py-1 text-xs {previewGame === g ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
 				>
@@ -153,6 +152,7 @@
 	<div class="grid grid-cols-2 gap-1.5">
 		<button
 			type="button"
+			aria-pressed={previewMode === 'regular'}
 			onclick={() => (previewMode = 'regular')}
 			class="zzz-pill px-3 py-1.5 text-xs {previewMode === 'regular' ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
 		>
@@ -160,6 +160,7 @@
 		</button>
 		<button
 			type="button"
+			aria-pressed={previewMode === 'livestream'}
 			onclick={() => (previewMode = 'livestream')}
 			class="zzz-pill px-3 py-1.5 text-xs {previewMode === 'livestream' ? 'zzz-btn-orange' : 'zzz-btn-dark'}"
 		>
@@ -233,14 +234,20 @@
 
 				{#if liveCode}
 					<div class="pt-0.5">
-						<a
-							href={liveCode.redeemUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center px-3 py-1.5 rounded bg-[#4e5058] hover:bg-[#5c5f69] text-white font-semibold transition-colors"
-						>
-							{copy.redeem}
-						</a>
+						{#if meta.inGameRedeem}
+							<div class="text-[11px] text-[#949ba4] font-semibold">
+								{copy.redeemInGame}
+							</div>
+						{:else}
+							<a
+								href={liveCode.redeemUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center px-3 py-1.5 rounded bg-[#4e5058] hover:bg-[#5c5f69] text-white font-semibold transition-colors"
+							>
+								{copy.redeem}
+							</a>
+						{/if}
 					</div>
 				{/if}
 			</div>

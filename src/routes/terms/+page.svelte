@@ -3,7 +3,7 @@
 
 	<div class="space-y-4 text-sm text-[#b7b7c6] leading-relaxed">
 		<p>
-			HoYo Code Sender is an independent community Discord bot and web dashboard for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero redemption codes. It is not affiliated with or endorsed by HoYoverse or Cognosphere Pte. Ltd.
+			HoYo Code Sender is an independent community Discord bot and web dashboard for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet redemption codes. It is not affiliated with or endorsed by HoYoverse or Cognosphere Pte. Ltd.
 		</p>
 		<p>
 			The bot and dashboard are provided as-is. Do not abuse the service, attempt to bypass rate limits, or access servers you do not manage.
