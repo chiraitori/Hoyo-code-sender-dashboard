@@ -157,18 +157,18 @@
 										<img
 											src={guild.icon}
 											alt={guild.name}
-											class="w-11 h-11 rounded-xl border-2 border-[#08080a] shrink-0"
+											class="w-11 h-11 rounded-xl border border-white/15 shrink-0"
 										/>
 									{:else}
 										<div
-											class="w-11 h-11 rounded-xl bg-[#24242d] border-2 border-[#08080a] flex items-center justify-center font-black text-sm text-[#d8ff00] shrink-0"
+											class="w-11 h-11 rounded-xl bg-[#1d202b] border border-white/15 flex items-center justify-center font-bold text-sm text-[#d8ff00] shrink-0"
 										>
 											{guild.name.slice(0, 2).toUpperCase()}
 										</div>
 									{/if}
 									<div class="min-w-0">
-										<div class="text-sm font-black text-white truncate">{guild.name}</div>
-										<div class="text-xs text-[#9a9aab] mt-0.5 flex flex-wrap items-center gap-1.5">
+										<div class="text-sm font-bold text-white truncate">{guild.name}</div>
+										<div class="text-xs text-[#9da3b4] mt-0.5 flex flex-wrap items-center gap-1.5">
 											<span>{guild.owner ? 'Owner' : 'Manager'}</span>
 											{#if typeof guild.memberCount === 'number'}
 												<span>· {guild.memberCount.toLocaleString()} members</span>
@@ -217,8 +217,8 @@
 									</div>
 								{/if}
 								<div class="min-w-0">
-									<div class="text-xs font-bold text-[#d4d4dc] truncate">{guild.name}</div>
-									<div class="text-xs text-[#7a7a8c]">
+									<div class="text-xs font-semibold text-[#d4d8e4] truncate">{guild.name}</div>
+									<div class="text-xs text-[#9da3b4]">
 										{guild.owner ? 'Owner' : 'Manager'} · Bot not added
 									</div>
 								</div>

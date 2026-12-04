@@ -28,44 +28,48 @@
 </script>
 
 <div class="min-h-dvh flex flex-col">
-	<header class="sticky top-0 z-40 bg-[#111115]/95 backdrop-blur-sm border-b-2 border-[#08080a]">
-		<div class="h-2 w-full zzz-hazard"></div>
+	<header class="sticky top-0 z-40 bg-[#0e1015]/92 backdrop-blur-md border-b border-white/10">
+		<div class="h-[2px] w-full zzz-accent-strip"></div>
 		<div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
 			<a href="/" class="flex items-center gap-3 group">
 				<div
-					class="w-10 h-10 rounded-full bg-[#d8ff00] border-2 border-[#08080a] shadow-[0_3px_0_#08080a] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+					class="w-9 h-9 rounded-xl bg-[#d8ff00] border border-white/25 shadow-sm flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
 				>
 					<svg
-						width="20"
-						height="20"
+						width="18"
+						height="18"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="#08080a"
-						stroke-width="2.6"
+						stroke-width="2.5"
 						stroke-linecap="round"
 						stroke-linejoin="round"
+						aria-hidden="true"
 					>
 						<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
 					</svg>
 				</div>
 				<div>
-					<div class="text-base font-black tracking-tight text-white leading-none">
+					<div class="text-sm md:text-base font-bold tracking-tight text-white leading-none">
 						HoYo Code Sender
 					</div>
-					<div class="text-xs text-[#9a9aab] mt-0.5">
+					<div class="text-[11px] text-[#9da3b4] mt-1">
 						Genshin, Star Rail, ZZZ &amp; Petit Planet codes for Discord
 					</div>
 				</div>
 			</a>
 
-			<nav class="flex flex-wrap items-center gap-2" aria-label="Primary Navigation">
+			<nav class="flex flex-wrap items-center gap-1.5" aria-label="Primary Navigation">
 				{#each navItems as item}
 					{@const active = item.match(page.url.pathname)}
 					<a
 						href={item.href}
-						class="zzz-pill px-4 py-1.5 text-xs tracking-wide {active ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
+						aria-current={active ? 'page' : undefined}
+						class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors {active
+							? 'bg-[#d8ff00] text-[#0b0d05]'
+							: 'text-[#cfd4e2] hover:text-white hover:bg-white/[0.06]'}"
 					>
-						<span>{item.label}</span>
+						{item.label}
 					</a>
 				{/each}
 			</nav>
@@ -88,17 +92,17 @@
 					<div class="flex items-center gap-2">
 						<a
 							href="/servers"
-							class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#1b1b22] border-2 border-[#31313d] hover:border-[#d8ff00] transition-colors text-xs font-bold"
+							class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-lg bg-[#161821] border border-white/15 hover:border-[#d8ff00]/60 transition-colors text-xs font-semibold text-white"
 						>
 							{#if data.user.avatar}
 								<img
 									src={`https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.png?size=64`}
 									alt={data.user.username}
-									class="w-6 h-6 rounded-full"
+									class="w-5 h-5 rounded-full"
 								/>
 							{:else}
 								<span
-									class="w-6 h-6 rounded-full bg-[#d8ff00] text-[#08080a] flex items-center justify-center font-black text-[11px]"
+									class="w-5 h-5 rounded-full bg-[#d8ff00] text-[#08080a] flex items-center justify-center font-bold text-[10px]"
 								>
 									{data.user.username.slice(0, 1).toUpperCase()}
 								</span>
@@ -111,12 +115,12 @@
 							disabled={loggingOut}
 							class="zzz-pill zzz-btn-dark px-3.5 py-1.5 text-xs"
 						>
-							<span>{loggingOut ? 'Logging out...' : 'Log out'}</span>
+							{loggingOut ? 'Logging out...' : 'Log out'}
 						</button>
 					</div>
 				{:else}
 					<a href="/auth/login" class="zzz-pill zzz-btn-volt px-4 py-1.5 text-xs">
-						<span>Log in with Discord</span>
+						Log in with Discord
 					</a>
 				{/if}
 			</div>
@@ -131,8 +135,8 @@
 		{/key}
 	</main>
 
-	<footer class="border-t-2 border-[#08080a] bg-[#111115] mt-10">
-		<div class="max-w-7xl mx-auto px-4 md:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#8f8fa0]">
+	<footer class="border-t border-white/10 bg-[#0e1015] mt-10">
+		<div class="max-w-7xl mx-auto px-4 md:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9da3b4]">
 			<div>HoYo Code Sender is not affiliated with HoYoverse.</div>
 			<div class="flex flex-wrap items-center gap-4 font-semibold">
 				<a href="/codes" class="hover:text-[#d8ff00] transition-colors">Codes</a>

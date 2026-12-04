@@ -6,10 +6,10 @@
 </script>
 
 <section class="zzz-card p-5 space-y-4">
-	<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#2a2a34]">
+	<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
 		<div>
-			<h2 class="text-sm font-black text-white">Notification role pings</h2>
-			<p class="text-xs text-[#9a9aab] mt-0.5">
+			<h2 class="text-sm font-bold text-white">Notification role pings</h2>
+			<p class="text-xs text-[#9da3b4] mt-0.5">
 				Choose which Discord role to ping when a game posts new codes.
 			</p>
 		</div>
@@ -77,10 +77,10 @@
 </section>
 
 <section class="zzz-card p-5 space-y-4">
-	<div class="flex items-center justify-between gap-4 pb-3.5 border-b-2 border-[#2a2a34]">
+	<div class="flex items-center justify-between gap-4 pb-3.5 border-b border-white/10">
 		<div>
-			<h2 class="text-sm font-black text-white">Filter by game</h2>
-			<p class="text-xs text-[#9a9aab] mt-0.5">
+			<h2 class="text-sm font-bold text-white">Filter by game</h2>
+			<p class="text-xs text-[#9da3b4] mt-0.5">
 				When off, your server receives codes for all four games.
 			</p>
 		</div>

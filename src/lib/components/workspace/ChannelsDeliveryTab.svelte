@@ -6,10 +6,10 @@
 </script>
 
 <section class="zzz-card p-5 space-y-4">
-	<div class="flex items-center justify-between gap-4 pb-3.5 border-b-2 border-[#2a2a34]">
+	<div class="flex items-center justify-between gap-4 pb-3.5 border-b border-white/10">
 		<div>
-			<h2 class="text-sm font-black text-white">Auto-send codes</h2>
-			<p class="text-xs text-[#9a9aab] mt-0.5">
+			<h2 class="text-sm font-bold text-white">Auto-send codes</h2>
+			<p class="text-xs text-[#9da3b4] mt-0.5">
 				Post new codes automatically when they are released.
 			</p>
 		</div>
@@ -97,7 +97,7 @@
 		</div>
 	</div>
 
-	<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t-2 border-[#2a2a34]">
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10">
 		<label class="zzz-subcard px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
 			<span>Post to channel</span>
 			<input
@@ -137,7 +137,7 @@
 	</div>
 
 	{#if store.guild.threads.length > 0}
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t-2 border-[#2a2a34]">
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/10">
 			{#each GAME_ORDER as game (game)}
 				{@const meta = GAME_META[game]}
 				<div class="space-y-1.5">

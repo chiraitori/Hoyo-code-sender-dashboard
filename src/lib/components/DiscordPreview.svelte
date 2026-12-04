@@ -36,35 +36,78 @@
 
 	const LANG_COPY: Record<
 		SupportedLanguage,
-		{ title: string; liveTitle: string; rewards: string; redeem: string; redeemInGame: string; emptyLive: string; empty: string }
+		{
+			newCodes: (game: string) => string;
+			liveTitle: (game: string) => string;
+			liveSubtitle: string;
+			codeLabel: string;
+			rewardLabel: string;
+			redeemLink: string;
+			expiresLabel: string;
+			expiresSample: string;
+			redeemHere: string;
+			supportFooter: string;
+			timestampHeader: string;
+			timestampFooter: string;
+			emptyLive: string;
+			empty: string;
+		}
 	> = {
 		en: {
-			title: 'New Redemption Code',
-			liveTitle: 'Special Program Livestream Code',
-			rewards: 'Rewards',
-			redeem: 'Redeem Official Code',
-			redeemInGame: 'In-game: Settings → Account → Redemption Code',
-			emptyLive: 'No active livestream code right now',
+			newCodes: (g) => `New ${g} Codes!`,
+			liveTitle: (g) => `${g} Livestream Codes`,
+			liveSubtitle: 'Version 2.6 — 1 code(s) available',
+			codeLabel: 'Code 1',
+			rewardLabel: 'Reward',
+			redeemLink: 'Click to Redeem',
+			expiresLabel: 'Expires',
+			expiresSample: 'in 12 hours',
+			redeemHere: 'Redeem Here',
+			supportFooter: 'Support: github.com/sponsors/chiraitori | chiraitori.dev',
+			timestampHeader: '7:46 PM',
+			timestampFooter: 'Today at 7:45 PM',
+			emptyLive: 'No active livestream code right now — preview shows sample format.',
 			empty: 'No active code right now'
 		},
 		jp: {
-			title: '新しい交換コード',
-			liveTitle: '予告番組 交換コード',
-			rewards: '報酬',
-			redeem: '公式ページで交換する',
-			redeemInGame: 'ゲーム内: 設定 → アカウント → 交換コード',
-			emptyLive: '現在配信中の限定コードはありません',
+			newCodes: (g) => `${g} 新着コード！`,
+			liveTitle: (g) => `${g} 予告番組コード`,
+			liveSubtitle: 'バージョン 2.6 — コード 1 件',
+			codeLabel: 'コード 1',
+			rewardLabel: '報酬',
+			redeemLink: 'コードを入力する',
+			expiresLabel: '有効期限',
+			expiresSample: '12時間後',
+			redeemHere: '交換リンク',
+			supportFooter: 'サポート: github.com/sponsors/chiraitori | chiraitori.dev',
+			timestampHeader: '19:46',
+			timestampFooter: '今日 19:45',
+			emptyLive: '配信中の限定コードがないためサンプルを表示しています。',
 			empty: '現在利用可能なコードはありません'
 		},
 		vi: {
-			title: 'Mã Đổi Thưởng Mới',
-			liveTitle: 'Mã Livestream Phiên Bản Mới',
-			rewards: 'Phần thưởng',
-			redeem: 'Đổi trên trang chính thức',
-			redeemInGame: 'Đổi trong game: Cài đặt → Tài khoản → Mã đổi thưởng',
-			emptyLive: 'Hiện chưa có mã livestream đang hoạt động',
+			newCodes: (g) => `Mã code mới cho ${g}!`,
+			liveTitle: (g) => `Code livestream ${g}`,
+			liveSubtitle: 'Phiên bản 2.6 — 1 mã code',
+			codeLabel: 'Code 1',
+			rewardLabel: 'Phần thưởng',
+			redeemLink: 'Nhấn để nhận',
+			expiresLabel: 'Hạn dùng',
+			expiresSample: 'trong 12 giờ nữa',
+			redeemHere: 'Đổi code tại đây',
+			supportFooter: 'Hỗ trợ: github.com/sponsors/chiraitori | chiraitori.dev',
+			timestampHeader: '7:46 CH',
+			timestampFooter: 'Today at 7:45 CH',
+			emptyLive: 'Hiện chưa có code livestream — hiển thị mẫu bố cục thực tế.',
 			empty: 'Hiện chưa có mã đang hoạt động'
 		}
+	};
+
+	const SAMPLE_LIVESTREAM: Record<GameId, { code: string; rewards: string }> = {
+		zzz: { code: 'ZZZLIVE26', rewards: 'Polychrome ×300 · Denny ×30,000' },
+		genshin: { code: 'GILIVE56A', rewards: 'Primogems ×100 · Hero’s Wit ×5' },
+		hsr: { code: 'HSRLIVE34', rewards: 'Stellar Jade ×100 · Credits ×50,000' },
+		planet: { code: 'PTPLLIVE01', rewards: 'Curio Sea Whistle ×20' }
 	};
 
 	const meta = $derived(GAME_META[previewGame]);
@@ -78,6 +121,8 @@
 		return pool.find((c) => !c.isLivestream) ?? pool[0] ?? null;
 	});
 
+	const sampleLiveFallback = $derived(SAMPLE_LIVESTREAM[previewGame]);
+
 	const selectedRole = $derived.by(() => {
 		const roleId = config[meta.roleField];
 		if (!roleId) return null;
@@ -87,16 +132,16 @@
 	const roleBadgeStyle = $derived.by(() => {
 		const c = selectedRole?.color;
 		if (c && c !== '#000000') {
-			return `color: ${c}; background-color: rgba(88, 101, 242, 0.16);`;
+			return `color: ${c}; background-color: rgba(88, 101, 242, 0.18);`;
 		}
-		return 'color: #c9cdfb; background-color: rgba(88, 101, 242, 0.25);';
+		return 'color: #c9cdfb; background-color: rgba(88, 101, 242, 0.28);';
 	});
 
 	const targetChannelLabel = $derived.by(() => {
 		const threadId = config.forumThreads?.[previewGame];
 		if (previewMode === 'regular' && settings.autoSendOptions.threads && threadId) {
 			const thread = guild.threads.find((t) => t.id === threadId);
-			if (thread) return `#${thread.name} (thread)`;
+			if (thread) return `${thread.name} (thread)`;
 		}
 		const chId =
 			previewMode === 'livestream'
@@ -104,9 +149,9 @@
 				: config.channel || (settings.autoSendOptions.threads ? threadId : null);
 		if (!chId) return 'No channel selected';
 		const ch = guild.channels.find((c) => c.id === chId);
-		if (ch) return `#${ch.name}`;
+		if (ch) return ch.name;
 		const th = guild.threads.find((t) => t.id === chId);
-		return th ? `#${th.name} (thread)` : '#channel';
+		return th ? `${th.name} (thread)` : 'channel';
 	});
 
 	const isGameEnabled = $derived.by(() => {
@@ -127,129 +172,204 @@
 				)
 	);
 	const willDeliver = $derived(isGameEnabled && hasDestination);
+	const embedBarColor = $derived(previewMode === 'livestream' ? '#ffd700' : '#00ff00');
 </script>
 
 <div class="space-y-3">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<span class="text-xs font-black text-white">Live Discord preview</span>
-		<div class="flex flex-wrap items-center gap-1.5">
+		<span class="text-sm font-bold text-white">Live Discord preview</span>
+		<div
+			class="inline-flex items-center gap-0.5 p-1 rounded-lg bg-[#0d0f14] border border-white/10"
+			role="group"
+			aria-label="Preview game"
+		>
 			{#each GAME_ORDER as g (g)}
+				{@const selected = previewGame === g}
 				<button
 					type="button"
-					aria-pressed={previewGame === g}
+					aria-pressed={selected}
 					onclick={() => onSelectGame(g)}
-					class="zzz-pill px-2.5 py-1 text-xs {previewGame === g ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
+					class="px-2.5 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer {selected
+						? 'bg-[#222634] text-white border border-white/15'
+						: 'text-[#9da3b4] hover:text-white border border-transparent'}"
 				>
-					<span class="inline-flex items-center gap-1.5">
-						<span class="w-1.5 h-1.5 rounded-full {GAME_META[g].dotClass}"></span>
-						<span>{GAME_META[g].short}</span>
-					</span>
+					<span class="w-1.5 h-1.5 rounded-full {GAME_META[g].dotClass}"></span>
+					<span>{GAME_META[g].short}</span>
 				</button>
 			{/each}
 		</div>
 	</div>
 
-	<div class="grid grid-cols-2 gap-1.5">
+	<div
+		class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#0d0f14] border border-white/10"
+		role="group"
+		aria-label="Notification format"
+	>
 		<button
 			type="button"
 			aria-pressed={previewMode === 'regular'}
 			onclick={() => (previewMode = 'regular')}
-			class="zzz-pill px-3 py-1.5 text-xs {previewMode === 'regular' ? 'zzz-btn-volt' : 'zzz-btn-dark'}"
+			class="px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer {previewMode === 'regular'
+				? 'bg-[#222634] text-white border border-emerald-400/40'
+				: 'text-[#9da3b4] hover:text-white border border-transparent'}"
 		>
+			<span class="w-1.5 h-1.5 rounded-full bg-[#00ff00]"></span>
 			<span>Regular drop</span>
 		</button>
 		<button
 			type="button"
 			aria-pressed={previewMode === 'livestream'}
 			onclick={() => (previewMode = 'livestream')}
-			class="zzz-pill px-3 py-1.5 text-xs {previewMode === 'livestream' ? 'zzz-btn-orange' : 'zzz-btn-dark'}"
+			class="px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer {previewMode === 'livestream'
+				? 'bg-[#222634] text-white border border-amber-400/45'
+				: 'text-[#9da3b4] hover:text-white border border-transparent'}"
 		>
+			<span class="w-1.5 h-1.5 rounded-full bg-[#ffd700]"></span>
 			<span>Livestream notice</span>
 		</button>
 	</div>
 
-	<div class="discord-box p-4 text-xs space-y-2.5">
-		<div class="flex items-center justify-between gap-2 pb-2 border-b border-[#2e3035]">
-			<span class="font-mono-hdd font-semibold text-[#b5bac1] truncate">{targetChannelLabel}</span>
+	<div class="discord-box text-xs">
+		<div class="px-3.5 py-2 bg-[#2b2d31] border-b border-[#1e1f22] flex items-center justify-between gap-2">
+			<span class="font-mono-hdd font-medium text-[#dbdee1] truncate inline-flex items-center gap-1.5">
+				<span class="text-[#80848e] font-bold">#</span>
+				<span class="truncate">{targetChannelLabel}</span>
+			</span>
 			<span
-				class="px-2 py-0.5 rounded-full font-bold whitespace-nowrap {willDeliver
-					? 'bg-[#d8ff00]/15 text-[#d8ff00]'
-					: 'bg-[#ff5d1f]/20 text-[#ff8a5c]'}"
+				class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap border {willDeliver
+					? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+					: 'bg-amber-500/15 border-amber-500/35 text-amber-300'}"
 			>
-				{willDeliver ? 'Active' : !hasDestination ? 'Pick a channel' : 'Paused'}
+				<span class="w-1.5 h-1.5 rounded-full {willDeliver ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
+				<span>{willDeliver ? 'Active' : !hasDestination ? 'Needs channel' : 'Paused'}</span>
 			</span>
 		</div>
 
-		<div class="flex items-start gap-2.5">
+		<div class="p-3.5 flex items-start gap-3">
 			{#if botUser?.avatar}
 				<img
 					src={botUser.avatar}
 					alt={botUser.username}
-					class="w-8 h-8 rounded-full shrink-0"
+					class="w-9 h-9 rounded-full shrink-0 mt-0.5"
 				/>
 			{:else}
 				<div
-					class="w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 text-[#08080a]"
+					class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 text-[#08080a] mt-0.5"
 					style="background: {meta.color};"
 				>
 					HC
 				</div>
 			{/if}
-			<div class="flex-1 min-w-0 space-y-1.5">
-				<div class="flex items-center gap-1.5">
-					<span class="font-bold text-white">{botUser?.username || 'HoYo Code Sender'}</span>
-					<span class="px-1.5 py-0.5 rounded bg-[#5865f2] text-white text-[10px] font-bold">APP</span>
+
+			<div class="flex-1 min-w-0">
+				<div class="flex flex-wrap items-center gap-1.5 leading-snug">
+					<span class="font-semibold text-[13px] text-[#f2f3f5]">{botUser?.username || 'HoYo Code Sender'}</span>
+					<span
+						class="inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-[4px] bg-[#5865f2] text-white text-[10px] font-semibold leading-tight"
+					>
+						<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M13 4.5L6.5 11L3 7.5"
+								stroke="currentColor"
+								stroke-width="2.2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span>APP</span>
+					</span>
+					<span class="text-[11px] text-[#949ba4]">{copy.timestampHeader}</span>
 				</div>
 
 				{#if selectedRole}
-					<div>
-						<span class="px-1.5 py-0.5 rounded font-semibold" style={roleBadgeStyle}>
+					<div class="mt-0.5">
+						<span class="inline-block px-1 py-[1px] rounded-[3px] font-medium text-[13px]" style={roleBadgeStyle}>
 							@{selectedRole.name}
 						</span>
 					</div>
 				{/if}
 
-				{#key previewGame + previewMode}
-					<div class="discord-embed p-3 space-y-1.5 zzz-enter" style="border-left-color: {meta.color};">
-						<div class="text-[#b5bac1] font-semibold">
-							{meta.label}: {previewMode === 'livestream' ? copy.liveTitle : copy.title}
+				{#key previewGame + previewMode + language}
+					<div class="discord-embed mt-1.5 p-3 space-y-2 zzz-enter" style="border-left-color: {embedBarColor};">
+						<div class="text-[13px] font-bold text-[#f2f3f5] flex items-center gap-1.5 leading-snug">
+							<span class="w-2.5 h-2.5 rounded-sm shrink-0 {meta.dotClass}"></span>
+							<span>
+								{previewMode === 'livestream' ? copy.liveTitle(meta.label) : copy.newCodes(meta.label)}
+							</span>
 						</div>
-						{#if liveCode}
-							<div class="font-mono-hdd text-sm font-black text-white tracking-wider">{liveCode.code}</div>
-							<div>
-								<div class="text-[#949ba4] font-semibold">{copy.rewards}</div>
-								<div class="text-[#dbdee1] mt-0.5">{formatRewardsText(liveCode.rewards)}</div>
-							</div>
-							<div class="flex items-center justify-between pt-1 text-[#949ba4]">
-								<span>{botUser?.username || 'HoYo Code Sender'}</span>
-								<span>Live code</span>
-							</div>
+
+						{#if previewMode === 'regular'}
+							{#if liveCode}
+								<div class="space-y-0.5 text-[13px] leading-[1.375]">
+									<div class="font-bold text-[#f2f3f5] tracking-wide">{liveCode.code}</div>
+									<div>
+										<a
+											href={liveCode.redeemUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="text-[#00a8fc] hover:underline font-medium"
+										>
+											{copy.redeemLink}
+										</a>
+									</div>
+									<div class="text-[#dbdee1]">
+										└ {copy.rewardLabel}: {formatRewardsText(liveCode.rewards)}
+									</div>
+								</div>
+							{:else}
+								<div class="text-[#949ba4] text-[12px]">{copy.empty}</div>
+							{/if}
 						{:else}
-							<div class="text-[#949ba4]">
-								{previewMode === 'livestream' ? copy.emptyLive : copy.empty}
+							{@const displayCode = liveCode?.code ?? sampleLiveFallback.code}
+							{@const displayUrl = liveCode?.redeemUrl ?? meta.buildRedeemUrl(displayCode)}
+							{@const displayRewards = liveCode?.rewards ?? sampleLiveFallback.rewards}
+							<div class="space-y-2 text-[13px] leading-[1.375]">
+								<div class="text-[#dbdee1]">{copy.liveSubtitle}</div>
+								<div class="space-y-0.5">
+									<div class="text-xs font-bold text-[#f2f3f5]">{copy.codeLabel}</div>
+									<div>
+										<code class="px-1.5 py-0.5 rounded bg-[#1e1f22] font-mono-hdd text-xs text-[#f2f3f5]">
+											{displayCode}
+										</code>
+									</div>
+									<div>
+										<a
+											href={displayUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="text-[#00a8fc] hover:underline font-medium"
+										>
+											{copy.redeemLink}
+										</a>
+									</div>
+									<div class="text-[#dbdee1]">{copy.rewardLabel}: {formatRewardsText(displayRewards)}</div>
+									<div class="text-[#dbdee1]">
+										<span class="font-semibold">{copy.expiresLabel}:</span>
+										<span class="px-1 py-0.5 rounded bg-[#3c3e44] text-[#dbdee1] text-[11px]">{copy.expiresSample}</span>
+									</div>
+								</div>
+								<div>
+									<div class="text-xs font-bold text-[#f2f3f5]">{copy.redeemHere}</div>
+									<a
+										href={meta.portalUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-[#00a8fc] hover:underline font-medium"
+									>
+										{copy.redeemLink}
+									</a>
+								</div>
+								{#if !liveCode}
+									<div class="text-[11px] text-[#949ba4]">{copy.emptyLive}</div>
+								{/if}
 							</div>
 						{/if}
+
+						<div class="pt-1 text-[11px] font-medium text-[#949ba4]">
+							{copy.supportFooter} • {copy.timestampFooter}
+						</div>
 					</div>
 				{/key}
-
-				{#if liveCode}
-					<div class="pt-0.5">
-						{#if meta.inGameRedeem}
-							<div class="text-[11px] text-[#949ba4] font-semibold">
-								{copy.redeemInGame}
-							</div>
-						{:else}
-							<a
-								href={liveCode.redeemUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="inline-flex items-center px-3 py-1.5 rounded bg-[#4e5058] hover:bg-[#5c5f69] text-white font-semibold transition-colors"
-							>
-								{copy.redeem}
-							</a>
-						{/if}
-					</div>
-				{/if}
 			</div>
 		</div>
 	</div>

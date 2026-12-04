@@ -151,11 +151,11 @@
 
 	<!-- Code & Livestream Tracker -->
 	<section class="zzz-card overflow-hidden">
-		<div class="px-5 py-3.5 bg-[#131318] border-b-2 border-[#08080a] flex items-center justify-between gap-2">
-			<span class="text-sm font-black text-white">Code &amp; livestream tracker</span>
-			<a href="/codes" class="text-xs font-bold text-[#d8ff00] hover:underline">Open codes</a>
+		<div class="px-5 py-3.5 bg-[#12141c] border-b border-white/10 flex items-center justify-between gap-2">
+			<span class="text-sm font-bold text-white">Code &amp; livestream tracker</span>
+			<a href="/codes" class="text-xs font-semibold text-[#d8ff00] hover:underline">Open codes</a>
 		</div>
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#25252e]">
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
 			{#each trackerRows as row (row.game)}
 				<div class="p-4 space-y-2">
 					<div class="flex items-center justify-between gap-2">
@@ -180,9 +180,9 @@
 
 	<!-- Interactive Slash Commands -->
 	<section class="zzz-card overflow-hidden">
-		<div class="px-5 py-3.5 bg-[#131318] border-b-2 border-[#08080a] flex flex-wrap items-center justify-between gap-3">
+		<div class="px-5 py-3.5 bg-[#12141c] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
 			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-sm font-black text-white mr-1">Slash commands</span>
+				<span class="text-sm font-bold text-white mr-1">Slash commands</span>
 				{#each [
 					{ id: 'all' as const, label: 'All' },
 					{ id: 'setup' as const, label: 'Setup & Config' },
@@ -209,7 +209,7 @@
 		</div>
 
 		{#if filteredCommands.length > 0}
-			<div class="divide-y-2 divide-[#25252e]">
+			<div class="divide-y divide-white/[0.08]">
 				{#each filteredCommands as cmd (cmd.name)}
 					{@const hasOpts = Boolean(cmd.options && cmd.options.length > 0)}
 					{@const isOpen = expandedCmd === cmd.name}

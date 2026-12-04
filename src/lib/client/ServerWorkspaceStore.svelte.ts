@@ -68,6 +68,11 @@ export class ServerWorkspaceStore {
 		this.guild.channels.find((c) => c.id === this.config.channel) ?? null
 	);
 
+	readonly hasAnyDestination = $derived(
+		Boolean(this.config.channel) ||
+			GAME_ORDER.some((game) => Boolean(this.config.forumThreads?.[game]))
+	);
+
 	readonly quickFillCodes = $derived(
 		this.activeCodes.filter((c) => c.game === this.postGame).slice(0, 6)
 	);

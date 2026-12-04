@@ -97,11 +97,11 @@
 					</div>
 				{/if}
 
-				<h1 class="text-4xl md:text-5xl font-black tracking-tight leading-[1.03] text-white">
+				<h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-[1.06] text-white">
 					Redemption codes, straight to your Discord server.
 				</h1>
 
-				<p class="text-sm text-[#a9a9b8] leading-relaxed max-w-md">
+				<p class="text-sm text-[#aeb4c4] leading-relaxed max-w-md">
 					Automatically posts active Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet codes to your chosen channels and forum threads.
 				</p>
 			</div>
@@ -109,10 +109,10 @@
 			<div class="space-y-5 relative z-10">
 				<div class="flex flex-wrap items-center gap-3">
 					<a href="/servers" class="zzz-pill zzz-btn-volt px-5 py-2.5 text-xs">
-						<span>Manage servers</span>
+						Manage servers
 					</a>
 					<a href="/codes" class="zzz-pill zzz-btn-dark px-5 py-2.5 text-xs">
-						<span>Browse {data.activeCodes.length} active codes</span>
+						Browse {data.activeCodes.length} active codes
 					</a>
 					{#if data.inviteUrl}
 						<a
@@ -121,12 +121,12 @@
 							rel="noopener noreferrer"
 							class="zzz-pill zzz-btn-dark px-4 py-2.5 text-xs"
 						>
-							<span>Add to Discord</span>
+							Add to Discord
 						</a>
 					{/if}
 				</div>
 
-				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t-2 border-[#2a2a34]">
+				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-white/10">
 					{#each gameCards as card (card.game)}
 						<a
 							href={`/codes?game=${card.game}`}
@@ -147,15 +147,15 @@
 
 		<!-- Right: Active Codes List -->
 		<div class="lg:col-span-6 zzz-card overflow-hidden flex flex-col">
-			<div class="px-5 py-3.5 bg-[#131318] border-b-2 border-[#08080a] flex items-center justify-between gap-2">
+			<div class="px-5 py-3.5 bg-[#12141c] border-b border-white/10 flex items-center justify-between gap-2">
 				<div class="flex items-center gap-2">
-					<span class="px-2 py-0.5 rounded bg-[#ff5d1f] text-[#08080a] text-xs font-black inline-flex items-center gap-1.5">
-						<span class="w-1.5 h-1.5 rounded-full bg-[#08080a] zzz-live-dot"></span>
+					<span class="px-2 py-0.5 rounded bg-[#ff6b35]/20 border border-[#ff6b35]/40 text-[#ffb194] text-[11px] font-semibold inline-flex items-center gap-1.5">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#ff6b35] zzz-live-dot"></span>
 						<span>Live</span>
 					</span>
-					<span class="text-xs font-black text-white">Latest active codes</span>
+					<span class="text-xs font-bold text-white">Latest active codes</span>
 				</div>
-				<a href="/codes" class="text-xs font-bold text-[#d8ff00] hover:underline">
+				<a href="/codes" class="text-xs font-semibold text-[#d8ff00] hover:underline">
 					View all
 				</a>
 			</div>
@@ -196,7 +196,7 @@
 				{/if}
 			</div>
 
-			<div class="h-2 w-full zzz-hazard-orange"></div>
+			<div class="h-[2px] w-full zzz-accent-strip opacity-75"></div>
 		</div>
 	</section>
 
@@ -243,8 +243,8 @@
 	<!-- Supported Games & Livestream Tracker -->
 	<section class="space-y-3">
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<h2 class="text-lg font-black text-white">Supported games</h2>
-			<a href="/codes" class="text-xs font-bold text-[#d8ff00] hover:underline">
+			<h2 class="text-lg font-bold text-white">Supported games</h2>
+			<a href="/codes" class="text-xs font-semibold text-[#d8ff00] hover:underline">
 				Open code explorer
 			</a>
 		</div>
@@ -256,14 +256,14 @@
 						<div class="flex items-start justify-between gap-2">
 							<div class="flex items-center gap-2.5">
 								<span class="w-3 h-3 rounded-full {card.meta.dotClass}"></span>
-								<h3 class="text-base font-black text-white">{card.meta.label}</h3>
+								<h3 class="text-base font-bold text-white">{card.meta.label}</h3>
 							</div>
-							<span class="font-mono-hdd text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#131318] border border-[#31313d] text-[#d8ff00]">
+							<span class="font-mono-hdd text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#11131a] border border-white/10 text-[#d8ff00]">
 								{card.activeCount} active
 							</span>
 						</div>
 
-						<div class="flex flex-wrap items-center gap-2 text-xs text-[#9a9aab]">
+						<div class="flex flex-wrap items-center gap-2 text-xs text-[#9da3b4]">
 							<span>{TelemetryFormatter.formatStreamBadge(card.livestream)}</span>
 							{#if card.livestreamCount > 0}
 								<span>· {card.livestreamCount} livestream</span>
@@ -272,16 +272,16 @@
 
 						{#if card.latest}
 							<div class="zzz-subcard p-3 space-y-1">
-								<div class="text-[11px] font-bold text-[#9a9aab]">Newest code</div>
+								<div class="text-[11px] font-semibold text-[#9da3b4]">Newest code</div>
 								<div class="flex items-center justify-between gap-2">
-									<span class="font-mono-hdd text-sm font-black text-white truncate">
+									<span class="font-mono-hdd text-sm font-bold text-white truncate">
 										{card.latest.code}
 									</span>
 									<button
 										type="button"
 										onclick={() => copyCode(card.latest!.code)}
 										aria-label={`${copiedCode === card.latest.code ? 'Copied' : 'Copy'} ${card.latest.code}`}
-										class="text-xs font-bold text-[#d8ff00] hover:underline shrink-0"
+										class="text-xs font-semibold text-[#d8ff00] hover:underline shrink-0 cursor-pointer"
 									>
 										{copiedCode === card.latest.code ? 'Copied' : 'Copy'}
 									</button>
@@ -290,12 +290,12 @@
 						{/if}
 					</div>
 
-					<div class="flex items-center justify-between gap-2 pt-3 border-t-2 border-[#2a2a34]">
+					<div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
 						<a
 							href={card.meta.portalUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-xs font-bold text-[#c7c7d4] hover:text-white"
+							class="text-xs font-semibold text-[#c7ccd8] hover:text-white"
 						>
 							{card.meta.inGameRedeem ? 'Official site' : 'Redeem portal'}
 						</a>
@@ -303,7 +303,7 @@
 							href={`/codes?game=${card.game}`}
 							class="zzz-pill zzz-btn-dark px-3.5 py-1.5 text-xs"
 						>
-							<span>Browse {card.meta.short}</span>
+							Browse {card.meta.short}
 						</a>
 					</div>
 				</div>
@@ -313,44 +313,44 @@
 
 	<!-- Capabilities Matrix -->
 	<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
-			<h3 class="text-base font-black text-white">Channels and forum threads</h3>
-			<p class="text-xs text-[#a9a9b8] leading-relaxed">
+		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00]/50 transition-colors block">
+			<h3 class="text-base font-bold text-white">Channels and forum threads</h3>
+			<p class="text-xs text-[#aeb4c4] leading-relaxed">
 				Route standard and livestream drops to separate channels or dedicate forum threads per game without duplicate posts.
 			</p>
 		</a>
 
-		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
-			<h3 class="text-base font-black text-white">Per-game roles and filters</h3>
-			<p class="text-xs text-[#a9a9b8] leading-relaxed">
+		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00]/50 transition-colors block">
+			<h3 class="text-base font-bold text-white">Per-game roles and filters</h3>
+			<p class="text-xs text-[#aeb4c4] leading-relaxed">
 				Assign separate notification roles for ZZZ, Genshin Impact, Star Rail, and Petit Planet, and toggle games per server.
 			</p>
 		</a>
 
-		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
-			<h3 class="text-base font-black text-white">Manual broadcast &amp; diagnostics</h3>
-			<p class="text-xs text-[#a9a9b8] leading-relaxed">
+		<a href="/servers" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00]/50 transition-colors block">
+			<h3 class="text-base font-bold text-white">Manual broadcast &amp; diagnostics</h3>
+			<p class="text-xs text-[#aeb4c4] leading-relaxed">
 				Post codes manually from the web console, run live channel permission checks, or send per-game test embeds.
 			</p>
 		</a>
 
-		<a href="/codes" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
-			<h3 class="text-base font-black text-white">Live HoYoLAB reward tracking</h3>
-			<p class="text-xs text-[#a9a9b8] leading-relaxed">
-				Search active and expired codes, copy all active codes at once, and open direct pre-filled HoYoLAB redeem links.
+		<a href="/codes" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00]/50 transition-colors block">
+			<h3 class="text-base font-bold text-white">Live HoYoLAB reward tracking</h3>
+			<p class="text-xs text-[#aeb4c4] leading-relaxed">
+				Search active and expired codes, copy all active codes at once, and open direct pre-filled official redeem links.
 			</p>
 		</a>
 
-		<a href="/system" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00] transition-colors block">
-			<h3 class="text-base font-black text-white">Full slash command index</h3>
-			<p class="text-xs text-[#a9a9b8] leading-relaxed">
+		<a href="/system" class="zzz-card-bevel p-5 space-y-1.5 hover:border-[#d8ff00]/50 transition-colors block">
+			<h3 class="text-base font-bold text-white">Full slash command index</h3>
+			<p class="text-xs text-[#aeb4c4] leading-relaxed">
 				Inspect all bot slash commands, required options, shard status, and live livestream hunt status.
 			</p>
 		</a>
 
-		<div class="rounded-[18px] p-5 bg-[#d8ff00] text-[#08080a] border-2 border-[#08080a] shadow-[0_6px_0_#060608] space-y-1.5">
-			<h3 class="text-base font-black leading-tight">Three server languages</h3>
-			<p class="text-xs font-bold opacity-85 leading-relaxed">
+		<div class="rounded-[14px] p-5 bg-[#d8ff00] text-[#0b0d05] border border-white/25 shadow-sm space-y-1.5">
+			<h3 class="text-base font-bold leading-tight">Three server languages</h3>
+			<p class="text-xs font-semibold opacity-85 leading-relaxed">
 				Bot embeds, test alerts, and reward item names localize automatically into English, Japanese, and Vietnamese.
 			</p>
 		</div>

@@ -6,10 +6,10 @@
 </script>
 
 <section class="zzz-card p-5 space-y-4">
-	<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#2a2a34]">
+	<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
 		<div>
-			<h2 class="text-sm font-black text-white">Setup &amp; permission checks</h2>
-			<p class="text-xs text-[#9a9aab] mt-0.5">
+			<h2 class="text-sm font-bold text-white">Setup &amp; permission checks</h2>
+			<p class="text-xs text-[#9da3b4] mt-0.5">
 				Verify saved destinations and bot permissions across shards.
 			</p>
 		</div>
@@ -19,7 +19,7 @@
 			disabled={store.checkingChannels}
 			class="zzz-pill zzz-btn-volt px-4 py-1.5 text-xs"
 		>
-			<span>{store.checkingChannels ? 'Checking...' : 'Verify channels'}</span>
+			{store.checkingChannels ? 'Checking...' : 'Verify channels'}
 		</button>
 	</div>
 
@@ -63,8 +63,8 @@
 		</div>
 	{/if}
 
-	<div class="pt-2 border-t-2 border-[#2a2a34] space-y-2.5">
-		<div class="text-xs font-black text-white">Test deliveries</div>
+	<div class="pt-3 border-t border-white/10 space-y-2.5">
+		<div class="text-xs font-bold text-white">Test deliveries</div>
 		<div class="flex flex-wrap gap-2">
 			<button
 				type="button"
@@ -72,7 +72,7 @@
 				onclick={() => store.sendTest()}
 				class="zzz-pill zzz-btn-dark px-4 py-2 text-xs"
 			>
-				<span>Send basic test</span>
+				Send basic test
 			</button>
 			{#each GAME_ORDER as g (g)}
 				<button
@@ -81,7 +81,7 @@
 					onclick={() => store.sendTest(g)}
 					class="zzz-pill zzz-btn-dark px-3.5 py-2 text-xs"
 				>
-					<span>Test {GAME_META[g].short}</span>
+					Test {GAME_META[g].short}
 				</button>
 			{/each}
 		</div>
@@ -90,7 +90,7 @@
 
 <section class="zzz-card p-5 space-y-3">
 	<div class="flex items-center justify-between gap-2">
-		<h2 class="text-sm font-black text-white">Equivalent slash commands</h2>
+		<h2 class="text-sm font-bold text-white">Equivalent slash commands</h2>
 		<button
 			type="button"
 			onclick={() => store.copyCommandSheet()}

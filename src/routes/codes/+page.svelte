@@ -297,9 +297,9 @@
 						</span>
 					</div>
 
-					<p class="text-xs text-[#a9a9b8] leading-relaxed">{formatRewardsText(item.rewards)}</p>
+					<p class="text-xs text-[#aeb4c4] leading-relaxed">{formatRewardsText(item.rewards)}</p>
 
-					<div class="flex items-center justify-end pt-3 border-t-2 border-[#2a2a34]">
+					<div class="flex items-center justify-end pt-3 border-t border-white/10">
 						<CodeActionButtons {item} copied={copiedCode === item.code} onCopy={copyCode} />
 					</div>
 				</article>

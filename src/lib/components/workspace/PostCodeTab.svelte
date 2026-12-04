@@ -6,9 +6,9 @@
 </script>
 
 <section class="zzz-card p-5 space-y-4">
-	<div class="pb-3 border-b-2 border-[#2a2a34]">
-		<h2 class="text-sm font-black text-white">Post codes to {store.guild.name}</h2>
-		<p class="text-xs text-[#9a9aab] mt-0.5">
+	<div class="pb-3 border-b border-white/10">
+		<h2 class="text-sm font-bold text-white">Post codes to {store.guild.name}</h2>
+		<p class="text-xs text-[#9da3b4] mt-0.5">
 			Send 1–3 redemption codes immediately to your saved channel or game thread, with optional role ping and note.
 		</p>
 	</div>
@@ -108,18 +108,18 @@
 			></textarea>
 		</div>
 
-		<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#2a2a34]">
-			<label class="inline-flex items-center gap-2 text-xs font-bold text-[#d4d4dc] cursor-pointer">
+		<div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+			<label class="inline-flex items-center gap-2 text-xs font-semibold text-[#d4d4dc] cursor-pointer">
 				<input type="checkbox" bind:checked={store.postMentionRole} class="accent-[#d8ff00] w-4 h-4" />
 				<span>Ping configured {GAME_META[store.postGame].short} role</span>
 			</label>
 
 			<button
 				type="submit"
-				disabled={store.postingCode || !store.config.channel}
+				disabled={store.postingCode || !store.hasAnyDestination}
 				class="zzz-pill zzz-btn-volt px-5 py-2 text-xs"
 			>
-				<span>{store.postingCode ? 'Posting...' : 'Post to Discord'}</span>
+				{store.postingCode ? 'Posting...' : 'Post to Discord'}
 			</button>
 		</div>
 	</form>
