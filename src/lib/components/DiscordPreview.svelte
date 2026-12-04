@@ -42,7 +42,7 @@
 			title: 'New Redemption Code',
 			liveTitle: 'Special Program Livestream Code',
 			rewards: 'Rewards',
-			redeem: 'Redeem on HoYoLAB',
+			redeem: 'Redeem Official Code',
 			redeemInGame: 'In-game: Settings → Account → Redemption Code',
 			emptyLive: 'No active livestream code right now',
 			empty: 'No active code right now'
@@ -51,7 +51,7 @@
 			title: '新しい交換コード',
 			liveTitle: '予告番組 交換コード',
 			rewards: '報酬',
-			redeem: 'HoYoLABで交換する',
+			redeem: '公式ページで交換する',
 			redeemInGame: 'ゲーム内: 設定 → アカウント → 交換コード',
 			emptyLive: '現在配信中の限定コードはありません',
 			empty: '現在利用可能なコードはありません'
@@ -60,7 +60,7 @@
 			title: 'Mã Đổi Thưởng Mới',
 			liveTitle: 'Mã Livestream Phiên Bản Mới',
 			rewards: 'Phần thưởng',
-			redeem: 'Đổi trên HoYoLAB',
+			redeem: 'Đổi trên trang chính thức',
 			redeemInGame: 'Đổi trong game: Cài đặt → Tài khoản → Mã đổi thưởng',
 			emptyLive: 'Hiện chưa có mã livestream đang hoạt động',
 			empty: 'Hiện chưa có mã đang hoạt động'
