@@ -183,9 +183,9 @@ export const defaultGameRegistry = new GameRegistry([
 		dotClass: 'dot-planet',
 		color: '#34d399',
 		roleField: 'planetRole',
-		redeemBase: '',
-		portalUrl: 'https://planet.hoyoverse.com/',
-		inGameRedeem: true,
+		redeemBase: 'https://planet.hoyoverse.com/en-us/redeem?code=',
+		portalUrl: 'https://planet.hoyoverse.com/en-us/redeem',
+		inGameRedeem: false,
 		optInWhenFiltered: true,
 		aliases: ['planet', 'petit-planet', 'petitplanet', 'ptpl', 'pp', 'hyg']
 	})

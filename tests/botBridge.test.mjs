@@ -97,7 +97,7 @@ test('normalizeExternalCodes calculates expiry and builds game-specific HoYoLAB 
 	assert.equal(rows[2].isExpired, true);
 });
 
-test('normalizeExternalCodes supports Petit Planet with official site portal URL', () => {
+test('normalizeExternalCodes supports Petit Planet with official web redeem URL', () => {
 	const now = 1_700_000_000_000;
 	const rows = normalizeExternalCodes(
 		[{ code: 'PTPL1204', rewards: 'Curio Sea Whistle*10', status: 'OK' }],
@@ -108,5 +108,5 @@ test('normalizeExternalCodes supports Petit Planet with official site portal URL
 	assert.equal(rows.length, 1);
 	assert.equal(rows[0].game, 'planet');
 	assert.equal(rows[0].isExpired, false);
-	assert.equal(rows[0].redeemUrl, 'https://planet.hoyoverse.com/');
+	assert.equal(rows[0].redeemUrl, 'https://planet.hoyoverse.com/en-us/redeem?code=PTPL1204');
 });

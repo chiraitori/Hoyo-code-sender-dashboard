@@ -26,8 +26,11 @@ test('GameRegistry & WebGameProfile distinguish web redeem links vs in-game port
 		buildRedeemUrl('zzz', 'ZENLESSGIFT'),
 		'https://zenless.hoyoverse.com/redemption?code=ZENLESSGIFT'
 	);
-	assert.equal(buildRedeemUrl('planet', 'PLANET123'), 'https://planet.hoyoverse.com/');
-	assert.equal(defaultGameRegistry.getById('planet').inGameRedeem, true);
+	assert.equal(
+		buildRedeemUrl('planet', 'PLANET123'),
+		'https://planet.hoyoverse.com/en-us/redeem?code=PLANET123'
+	);
+	assert.equal(defaultGameRegistry.getById('planet').inGameRedeem, false);
 	assert.equal(defaultGameRegistry.getById('planet').optInWhenFiltered, true);
 });
 
@@ -133,7 +136,7 @@ test('PublicCodeFeedRepository uses PETIT_PLANET_CODES_API_URL fallback and norm
 	assert.equal(codes.length, 1);
 	assert.equal(codes[0].code, 'PLANET2026');
 	assert.equal(codes[0].game, 'planet');
-	assert.equal(codes[0].redeemUrl, 'https://planet.hoyoverse.com/');
+	assert.equal(codes[0].redeemUrl, 'https://planet.hoyoverse.com/en-us/redeem?code=PLANET2026');
 });
 
 test('GuildSnapshotNormalizer preserves Petit Planet opt-in default (false) and explicit true', () => {
