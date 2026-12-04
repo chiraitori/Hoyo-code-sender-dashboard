@@ -38,14 +38,17 @@
 		SupportedLanguage,
 		{
 			newCodes: (game: string) => string;
+			liveHeader: (game: string) => string;
 			liveTitle: (game: string) => string;
-			liveSubtitle: string;
+			liveSubtitle: (version: string, count: number) => string;
 			codeLabel: string;
 			rewardLabel: string;
 			redeemLink: string;
 			expiresLabel: string;
 			expiresSample: string;
 			redeemHere: string;
+			officialStream: string;
+			watchLabel: string;
 			supportFooter: string;
 			timestampHeader: string;
 			timestampFooter: string;
@@ -55,14 +58,17 @@
 	> = {
 		en: {
 			newCodes: (g) => `New ${g} Codes!`,
+			liveHeader: (g) => `New ${g} Livestream Codes!`,
 			liveTitle: (g) => `${g} Livestream Codes`,
-			liveSubtitle: 'Version 2.6 — 1 code(s) available',
+			liveSubtitle: (v, n) => `Version ${v} — ${n} code${n === 1 ? '' : 's'} available`,
 			codeLabel: 'Code 1',
 			rewardLabel: 'Reward',
 			redeemLink: 'Click to Redeem',
 			expiresLabel: 'Expires',
 			expiresSample: 'in 12 hours',
 			redeemHere: 'Redeem Here',
+			officialStream: 'Official Livestream',
+			watchLabel: 'Watch',
 			supportFooter: 'Support: github.com/sponsors/chiraitori | chiraitori.dev',
 			timestampHeader: '7:46 PM',
 			timestampFooter: 'Today at 7:45 PM',
@@ -71,14 +77,17 @@
 		},
 		jp: {
 			newCodes: (g) => `${g} 新着コード！`,
+			liveHeader: (g) => `New ${g} Livestream Codes!`,
 			liveTitle: (g) => `${g} 予告番組コード`,
-			liveSubtitle: 'バージョン 2.6 — コード 1 件',
+			liveSubtitle: (v, n) => `バージョン ${v} — コード ${n} 件`,
 			codeLabel: 'コード 1',
 			rewardLabel: '報酬',
 			redeemLink: 'コードを入力する',
 			expiresLabel: '有効期限',
 			expiresSample: '12時間後',
 			redeemHere: '交換リンク',
+			officialStream: 'Official Livestream',
+			watchLabel: 'Watch',
 			supportFooter: 'サポート: github.com/sponsors/chiraitori | chiraitori.dev',
 			timestampHeader: '19:46',
 			timestampFooter: '今日 19:45',
@@ -87,14 +96,17 @@
 		},
 		vi: {
 			newCodes: (g) => `Mã code mới cho ${g}!`,
+			liveHeader: (g) => `New ${g} Livestream Codes!`,
 			liveTitle: (g) => `Code livestream ${g}`,
-			liveSubtitle: 'Phiên bản 2.6 — 1 mã code',
+			liveSubtitle: (v, n) => `Phiên bản ${v} - Tìm thấy ${n} code!`,
 			codeLabel: 'Code 1',
 			rewardLabel: 'Phần thưởng',
 			redeemLink: 'Nhấn để nhận',
-			expiresLabel: 'Hạn dùng',
+			expiresLabel: 'Hết hạn',
 			expiresSample: 'trong 12 giờ nữa',
-			redeemHere: 'Đổi code tại đây',
+			redeemHere: 'Nhận code tại đây',
+			officialStream: 'Official Livestream',
+			watchLabel: 'Watch',
 			supportFooter: 'Hỗ trợ: github.com/sponsors/chiraitori | chiraitori.dev',
 			timestampHeader: '7:46 CH',
 			timestampFooter: 'Today at 7:45 CH',
@@ -103,11 +115,35 @@
 		}
 	};
 
-	const SAMPLE_LIVESTREAM: Record<GameId, { code: string; rewards: string }> = {
-		zzz: { code: 'ZZZLIVE26', rewards: 'Polychrome ×300 · Denny ×30,000' },
-		genshin: { code: 'GILIVE56A', rewards: 'Primogems ×100 · Hero’s Wit ×5' },
-		hsr: { code: 'HSRLIVE34', rewards: 'Stellar Jade ×100 · Credits ×50,000' },
-		planet: { code: 'PTPLLIVE01', rewards: 'Curio Sea Whistle ×20' }
+	const SAMPLE_LIVESTREAM: Record<GameId, { version: string; code: string; rewards: string; streamEn: string; streamJp: string }> = {
+		zzz: {
+			version: '3.4',
+			code: 'SUNCHASER',
+			rewards: '30,000 Denny, 300 Polychrome, 3 Senior Investigator Log, 2 W-Engine Battery',
+			streamEn: 'https://www.youtube.com/@ZZZ_Official/live',
+			streamJp: 'https://www.youtube.com/@ZZZ_JP/live'
+		},
+		genshin: {
+			version: '7.3',
+			code: 'THEWORLDSHELOVES',
+			rewards: '100 Primogem, 10 Mystic Enhancement Ore',
+			streamEn: 'https://www.youtube.com/@GenshinImpact/live',
+			streamJp: 'https://www.youtube.com/@Genshin_JP/live'
+		},
+		hsr: {
+			version: '3.8',
+			code: 'HSRLIVE100',
+			rewards: '100 Stellar Jade, 50,000 Credit',
+			streamEn: 'https://www.youtube.com/@HonkaiStarRail/live',
+			streamJp: 'https://www.youtube.com/@Houkaistarrail_jp/live'
+		},
+		planet: {
+			version: '1.0',
+			code: 'PTPLLIVE01',
+			rewards: '20 Curio Sea Whistle',
+			streamEn: 'https://www.youtube.com/@PetitPlanetGame/live',
+			streamJp: 'https://www.youtube.com/@PetitPlanet_JP/live'
+		}
 	};
 
 	const meta = $derived(GAME_META[previewGame]);
@@ -281,11 +317,19 @@
 					<span class="text-[11px] text-[#949ba4]">{copy.timestampHeader}</span>
 				</div>
 
-				{#if selectedRole}
-					<div class="mt-0.5">
-						<span class="inline-block px-1 py-[1px] rounded-[3px] font-medium text-[13px]" style={roleBadgeStyle}>
-							@{selectedRole.name}
-						</span>
+				{#if selectedRole || previewMode === 'livestream'}
+					<div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px]">
+						{#if selectedRole}
+							<span class="inline-block px-1 py-[1px] rounded-[3px] font-medium" style={roleBadgeStyle}>
+								@{selectedRole.name}
+							</span>
+						{/if}
+						{#if previewMode === 'livestream'}
+							<span class="inline-flex items-center gap-1 font-semibold text-[#f2f3f5]">
+								<span class="w-2.5 h-2.5 rounded-sm inline-block {meta.dotClass}"></span>
+								<span>{copy.liveHeader(meta.label)}</span>
+							</span>
+						{/if}
 					</div>
 				{/if}
 
@@ -324,11 +368,11 @@
 							{@const displayUrl = liveCode?.redeemUrl ?? meta.buildRedeemUrl(displayCode)}
 							{@const displayRewards = liveCode?.rewards ?? sampleLiveFallback.rewards}
 							<div class="space-y-2 text-[13px] leading-[1.375]">
-								<div class="text-[#dbdee1]">{copy.liveSubtitle}</div>
+								<div class="text-[#dbdee1]">{copy.liveSubtitle(sampleLiveFallback.version, 1)}</div>
 								<div class="space-y-0.5">
 									<div class="text-xs font-bold text-[#f2f3f5]">{copy.codeLabel}</div>
 									<div>
-										<code class="px-1.5 py-0.5 rounded bg-[#1e1f22] font-mono-hdd text-xs text-[#f2f3f5]">
+										<code class="px-1.5 py-0.5 rounded bg-[#1e1f22] border border-white/10 font-mono-hdd text-xs text-[#f2f3f5]">
 											{displayCode}
 										</code>
 									</div>
@@ -359,6 +403,42 @@
 										{copy.redeemLink}
 									</a>
 								</div>
+								<div class="space-y-0.5">
+									<div class="text-xs font-bold text-[#f2f3f5] inline-flex items-center gap-1.5">
+										<span class="inline-flex items-center justify-center w-4 h-3.5 rounded-[3px] bg-[#00a8fc] text-[#11131a] text-[9px] font-bold">▶</span>
+										<span>{copy.officialStream}</span>
+									</div>
+									<div class="text-[#dbdee1] text-xs">
+										🇬🇧 English:
+										<a
+											href={sampleLiveFallback.streamEn}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="text-[#00a8fc] hover:underline font-medium"
+										>{copy.watchLabel}</a>
+									</div>
+									<div class="text-[#dbdee1] text-xs">
+										🇯🇵 日本語:
+										<a
+											href={sampleLiveFallback.streamJp}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="text-[#00a8fc] hover:underline font-medium"
+										>{copy.watchLabel}</a>
+									</div>
+								</div>
+
+								<div
+									class="mt-1 rounded-md border border-white/10 p-3 flex items-center justify-between gap-2 overflow-hidden"
+									style="background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.35) 100%); border-top-color: {meta.color}40;"
+								>
+									<div>
+										<div class="text-[10px] font-semibold uppercase tracking-wider text-[#b5bac1]">Special Program</div>
+										<div class="text-xs font-bold text-white mt-0.5">{meta.label} · v{sampleLiveFallback.version}</div>
+									</div>
+									<span class="px-2 py-0.5 rounded bg-black/35 border border-white/10 text-[10px] font-mono-hdd text-[#dbdee1]">Banner</span>
+								</div>
+
 								{#if !liveCode}
 									<div class="text-[11px] text-[#949ba4]">{copy.emptyLive}</div>
 								{/if}

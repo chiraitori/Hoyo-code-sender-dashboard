@@ -39,6 +39,10 @@ test('TelemetryFormatter formats rewards, versions, uptime, and livestream badge
 		TelemetryFormatter.formatRewardsText('Polychrome*60; Denny*5000'),
 		'Polychrome ×60 · Denny ×5000'
 	);
+	assert.equal(
+		TelemetryFormatter.formatRewardsText('30,000 Denny, 300 Polychrome, 3 Senior Investigator Log'),
+		'Denny ×30,000 · Polychrome ×300 · Senior Investigator Log ×3'
+	);
 	assert.equal(TelemetryFormatter.formatVersionTag('2.7'), 'v2.7');
 	assert.equal(TelemetryFormatter.formatVersionTag('V5.6'), 'V5.6');
 	assert.equal(TelemetryFormatter.formatUptime(90000), '1d 1h');

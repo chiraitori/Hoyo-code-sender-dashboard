@@ -6,14 +6,29 @@ export interface StreamBadgeInput {
 	distributed: boolean;
 }
 
+function splitRewardSegments(raw: string): string[] {
+	return String(raw || '')
+		.replace(/\r/g, '\n')
+		.split(/;|\n+|\s+\+\s+|,(?=\s+|[^\d\s])/)
+		.map((part) => part.trim())
+		.filter(Boolean);
+}
+
+function formatSingleRewardSegment(part: string): string {
+	const qtyFirst = part.match(/^(\d[\d,]*(?:\.\d+)?)\s*[x×*]?\s+(.+)$/i);
+	if (qtyFirst) {
+		return `${qtyFirst[2].trim()} ×${qtyFirst[1]}`;
+	}
+	return part.replace(/^([^*×x]+?)\s*[x×*]\s*(\d[\d,]*)$/i, '$1 ×$2');
+}
+
 export class TelemetryFormatter {
 	static formatRewardsText(raw: string): string {
 		if (!raw) return 'In-game rewards';
-		return raw
-			.split(/\s*;\s*/)
-			.map((part) => part.trim().replace(/^([^*]+)\*(\d[\d,]*)$/, '$1 ×$2'))
-			.filter(Boolean)
-			.join(' · ');
+		const formatted = splitRewardSegments(raw)
+			.map(formatSingleRewardSegment)
+			.filter(Boolean);
+		return formatted.length > 0 ? formatted.join(' · ') : 'In-game rewards';
 	}
 
 	static formatVersionTag(raw: string | null | undefined): string {
