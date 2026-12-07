@@ -115,11 +115,11 @@ test('BridgeHttpClient signs requests, retries transient GET 502s, and redacts p
 	assert.equal(text.includes('super-secret-bot-key-0123456789abcdef'), false);
 });
 
-test('PublicCodeFeedRepository uses PETIT_PLANET_CODES_API_URL fallback and normalizes planet codes', async () => {
+test('PublicCodeFeedRepository uses official HoYo Codes API hyg fallback and normalizes planet codes', async () => {
 	const transport = new BridgeHttpClient({
 		env: {},
 		fetchFn: async (url) => {
-			assert.equal(url, 'https://codes.example/codes?game=hyg');
+			assert.equal(url, 'https://hoyo-codes.seria.moe/codes?game=hyg');
 			return new Response(
 				JSON.stringify({
 					codes: [{ code: 'PLANET2026', rewards: '100 Starlight', status: 'active' }]
@@ -131,9 +131,7 @@ test('PublicCodeFeedRepository uses PETIT_PLANET_CODES_API_URL fallback and norm
 
 	const repo = new PublicCodeFeedRepository({
 		transport,
-		env: {
-			PETIT_PLANET_CODES_API_URL: 'https://codes.example/codes?game=hyg'
-		}
+		env: {}
 	});
 
 	const codes = await repo.fetchForGame('planet');

@@ -185,19 +185,8 @@ export class PublicCodeFeedRepository {
 		this.env = env;
 	}
 
-	getPublicFallbackUrl(game: GameId): string | null {
+	getPublicFallbackUrl(game: GameId): string {
 		const globalBase = this.env.CODES_API_BASE_URL?.trim().replace(/\/+$/, '') || '';
-		if (game === 'planet') {
-			const explicitUrl = this.env.PETIT_PLANET_CODES_API_URL?.trim();
-			if (explicitUrl) return explicitUrl;
-			const slug = this.env.PETIT_PLANET_CODES_API_GAME?.trim() || 'hyg';
-			const planetBase = this.env.PETIT_PLANET_CODES_API_BASE?.trim().replace(/\/+$/, '');
-			if (planetBase) return `${planetBase}/codes?game=${encodeURIComponent(slug)}`;
-			if (globalBase && globalBase !== DEFAULT_CODES_API_BASE) {
-				return `${globalBase}/codes?game=${encodeURIComponent(slug)}`;
-			}
-			return null;
-		}
 		const base = globalBase || DEFAULT_CODES_API_BASE;
 		const apiKey = this.registry.getById(game).apiKey;
 		return `${base}/codes?game=${encodeURIComponent(apiKey)}`;
