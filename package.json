@@ -2,7 +2,7 @@
   "name": "hoyo-code-sender-dashboard",
   "version": "2.0.0",
   "private": true,
-  "license": "GPL-3.0-or-later",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "chiraitori",
   "type": "module",
   "imports": {
